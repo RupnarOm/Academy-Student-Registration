@@ -1,11 +1,14 @@
 package com.academy.dao;
 
-import com.academy.model.Student;
-import com.academy.util.DBConnection;
-
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+
+import com.academy.model.Student;
+import com.academy.util.DBConnection;
 
 public class StudentDAO {
 
@@ -27,15 +30,32 @@ public class StudentDAO {
     }
 
     // Display Students
-    public List<Student> getAllStudents() throws SQLException {
+   public List<Student> getAllStudents(String keyword)
+        throws SQLException {
 
-        List<Student> list = new ArrayList<>();
+    List<Student> list = new ArrayList<>();
 
-        String sql = "SELECT * FROM Student ORDER BY student_id DESC";
+    if (keyword == null) {
+        keyword = "";
+    }
 
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+    String sql = "SELECT * FROM Student " +
+                 "WHERE full_name LIKE ? ESCAPE '!' " +
+                 "OR course LIKE ? ESCAPE '!' " +
+                 "ORDER BY student_id DESC";
+
+    String search = keyword.trim()
+            .replace("!", "!!")
+            .replace("%", "!%")
+            .replace("_", "!_");
+
+    try (Connection con = DBConnection.getConnection();
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setString(1, "%" + search + "%");
+        ps.setString(2, "%" + search + "%");
+
+        try (ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
 
@@ -50,7 +70,7 @@ public class StudentDAO {
                 list.add(s);
             }
         }
-
-        return list;
     }
-}
+
+    return list;
+}}

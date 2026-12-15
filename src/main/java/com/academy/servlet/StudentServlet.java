@@ -61,7 +61,7 @@ public class StudentServlet extends HttpServlet {
             StudentDAO dao = new StudentDAO();
 
             if (dao.insertStudent(student)) {
-                response.sendRedirect("students.jsp");
+                response.sendRedirect("students");
             } else {
                 response.getWriter().println("Registration failed!");
             }
